@@ -8,6 +8,7 @@ const send = document.querySelector('#send');
 const typing = document.querySelector('#typing');
 const quickButtons = document.querySelectorAll('[data-message]');
 const themeButton = document.querySelector('#theme');
+const clearButton = document.querySelector('#clear');
 let busy = false;
 let revision = 0;
 const history = readHistory();
@@ -80,7 +81,7 @@ form.addEventListener('submit', event => {
 });
 input.addEventListener('input', () => input.setCustomValidity(''));
 quickButtons.forEach(button => button.addEventListener('click', () => sendMessage(button.dataset.message)));
-document.querySelector('#clear').addEventListener('click', () => {
+clearButton.addEventListener('click', () => {
   revision++;
   history.length = 0;
   saveHistory(history);
@@ -99,5 +100,10 @@ function setTheme(theme) {
 const initialTheme = readSetting('botty-theme') === 'dark' ? 'dark' : 'light';
 setTheme(initialTheme);
 themeButton.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+document.querySelector('#startup-message').remove();
+input.disabled = false;
+themeButton.disabled = false;
+clearButton.disabled = false;
+setBusy(false);
 welcome();
 history.forEach(renderMessage);

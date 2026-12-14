@@ -12,20 +12,22 @@
     <header>
       <div class="avatar" aria-hidden="true">B</div>
       <div class="heading"><h1>Botty Chat</h1><p>Чат-бот поддержки</p></div>
-      <button id="theme" type="button" title="Сменить тему" aria-label="Сменить тему">☾</button>
-      <button id="clear" type="button">Очистить</button>
+      <button id="theme" type="button" title="Сменить тему" aria-label="Сменить тему" disabled>☾</button>
+      <button id="clear" type="button" disabled>Очистить</button>
     </header>
-    <div id="messages" class="messages" role="log" aria-live="polite"></div>
+    <div id="messages" class="messages" role="log" aria-live="polite">
+      <p id="startup-message" class="startup-message">Чтобы пользоваться чатом, запустите сервер через <code>start-chat.cmd</code> или по инструкции в README. Затем откройте <a href="http://127.0.0.1:8000">127.0.0.1:8000</a>. В браузере должен быть включён JavaScript.</p>
+    </div>
     <div id="typing" class="typing" role="status" hidden>Бот печатает…</div>
     <div class="quick" aria-label="Быстрые команды">
-      <button type="button" data-message="Помощь">Помощь</button>
-      <button type="button" data-message="Оплата">Оплата</button>
-      <button type="button" data-message="Заказ">Заказ</button>
-      <button type="button" data-message="Возврат">Возврат</button>
+      <button type="button" data-message="Помощь" disabled>Помощь</button>
+      <button type="button" data-message="Оплата" disabled>Оплата</button>
+      <button type="button" data-message="Заказ" disabled>Заказ</button>
+      <button type="button" data-message="Возврат" disabled>Возврат</button>
     </div>
     <form id="chat-form">
-      <input id="message" aria-label="Сообщение" placeholder="Введите сообщение…" autocomplete="off" maxlength="1000" required>
-      <button id="send" type="submit">Отправить</button>
+      <input id="message" aria-label="Сообщение" placeholder="Введите сообщение…" autocomplete="off" maxlength="1000" required disabled>
+      <button id="send" type="submit" disabled>Отправить</button>
     </form>
   </main>
 </body>
