@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Botty Chat — Чат-бот поддержки</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+  <main class="chat">
+    <header>
+      <div class="avatar" aria-hidden="true">B</div>
+      <div class="heading"><h1>Botty Chat</h1><p>Чат-бот поддержки</p></div>
+      <button id="theme" type="button" title="Сменить тему" aria-label="Сменить тему">☾</button>
+      <button id="clear" type="button">Очистить</button>
+    </header>
+    <div id="messages" class="messages" role="log" aria-live="polite"></div>
+    <div id="typing" class="typing" role="status" hidden>Бот печатает…</div>
+    <div class="quick" aria-label="Быстрые команды">
+      <button type="button" data-message="Помощь">Помощь</button>
+      <button type="button" data-message="Оплата">Оплата</button>
+      <button type="button" data-message="Заказ">Заказ</button>
+      <button type="button" data-message="Возврат">Возврат</button>
+    </div>
+    <form id="chat-form">
+      <input id="message" aria-label="Сообщение" placeholder="Введите сообщение…" autocomplete="off" maxlength="1000" required>
+      <button id="send" type="submit">Отправить</button>
+    </form>
+  </main>
+</body>
+</html>
