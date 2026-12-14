@@ -1,6 +1,6 @@
 # Botty Chat — чат-бот поддержки
 
-Учебный проект, объединяющий frontend (HTML, CSS, JavaScript) и backend (Python, FastAPI). Бот отвечает на распространённые вопросы по заранее заданным правилам. Проект находится в разработке.
+Учебный чат-бот для вопросов об оплате, заказах и возвратах. Интерфейс написан на HTML, CSS и JavaScript, ответы формирует FastAPI.
 
 ## Возможности
 
@@ -35,15 +35,15 @@ python -m uvicorn main:app --reload
 
 ```text
 botty-chat/
-├── main.py              # FastAPI и ответы бота
+├── main.py
 ├── static/
-│   ├── index.html       # интерфейс
-│   ├── style.css        # оформление
-│   ├── script.js        # интерфейс и события чата
-│   ├── api.js           # запрос к FastAPI через fetch
-│   └── storage.js       # сохранение истории и темы
-├── tests/test_chat.py   # тесты API и статических файлов
-├── start-chat.cmd       # запуск в Windows
+│   ├── index.html
+│   ├── style.css
+│   ├── script.js
+│   ├── api.js
+│   └── storage.js
+├── tests/test_chat.py
+├── start-chat.cmd
 ├── requirements.txt
 ├── requirements-dev.txt
 └── README.md
@@ -60,8 +60,6 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-## Текущее состояние
-
-Рабочий прототип с ответами на частые вопросы по оплате, заказам и возвратам. Сервер формирует ответы по словарю команд, а переписка хранится в браузере пользователя.
+## Демонстрация
 
 Для демонстрации отправьте «Оплата» через Enter, затем выберите «Возврат». Обновите страницу, чтобы проверить сохранение диалога, и нажмите «Очистить».

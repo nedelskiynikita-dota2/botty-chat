@@ -10,7 +10,7 @@ export function saveSetting(key, value) {
   try {
     localStorage.setItem(key, value);
   } catch {
-    // The chat also works when storage is disabled or full.
+    return;
   }
 }
 
