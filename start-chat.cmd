@@ -12,11 +12,10 @@ if not exist ".venv\Scripts\python.exe" (
     if errorlevel 1 goto failed
 )
 
-".venv\Scripts\python.exe" -c "import fastapi, uvicorn" >nul 2>&1
-if errorlevel 1 (
-    ".venv\Scripts\python.exe" -m pip install -r requirements.txt
-    if errorlevel 1 goto failed
-)
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements.txt
+if errorlevel 1 goto failed
+".venv\Scripts\python.exe" -m alembic upgrade head
+if errorlevel 1 goto failed
 
 echo Open http://127.0.0.1:8000 in your browser when Uvicorn is running.
 ".venv\Scripts\python.exe" -m uvicorn main:app --host 127.0.0.1 --port 8000

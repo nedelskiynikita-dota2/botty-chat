@@ -1,42 +1,58 @@
-from pathlib import Path
+import logging
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
 
-app = FastAPI(title="Botty Chat")
+from app import auth, chat, database
+from app.database import ROOT
 
-RESPONSES = {
-    "привет": "Привет! Я бот поддержки. Чем могу помочь?",
-    "здравствуй": "Здравствуйте! Чем могу помочь?",
-    "как дела": "Отлично! Я готов помочь вам.",
-    "помощь": "Я могу рассказать об оплате, заказах, возврате и контактах поддержки.",
-    "что ты умеешь": "Отвечаю на частые вопросы. Напишите «помощь», чтобы увидеть темы.",
-    "оплата": "Проверьте реквизиты и статус платежа. Если возникла ошибка, обратитесь в поддержку.",
-    "заказ": "Чтобы уточнить статус заказа, подготовьте его номер и обратитесь к оператору.",
-    "возврат": "Для возврата подготовьте номер заказа и описание причины. Оператор подскажет дальнейшие шаги.",
-    "контакты": "Это учебный чат. Реальные контакты службы поддержки пока не подключены.",
-    "спасибо": "Пожалуйста! Обращайтесь, если будут вопросы.",
-    "пока": "До свидания! Хорошего дня!",
-}
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("botty")
 
-class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=1000)
 
-    @field_validator("message")
-    @classmethod
-    def non_blank(cls, value: str) -> str:
-        value = value.strip()
-        if not value:
-            raise ValueError("Сообщение не должно быть пустым")
-        return value
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    yield
+    await database.engine.dispose()
 
-class ChatResponse(BaseModel):
-    reply: str
 
-@app.post("/api/chat", response_model=ChatResponse)
-def chat(request: ChatRequest):
-    message = request.message.lower().strip(" .!?,…")
-    return ChatResponse(reply=RESPONSES.get(message, "Я пока не знаю ответа на этот вопрос. Напишите «помощь», чтобы узнать доступные темы."))
+app = FastAPI(title="Botty Chat", lifespan=lifespan, description=(
+    "Зарегистрируйтесь, выполните /auth/login и создайте диалог через /chat/session. "
+    "Браузер отправляет JWT в cookie автоматически."
+))
 
-app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="static")
+
+@app.middleware("http")
+async def log_request(request: Request, call_next: Callable) -> Response:
+    method, path = request.method, request.url.path
+    try:
+        response = await call_next(request)
+    except Exception as error:
+        logger.error("%s %s 500 %s", method, path, type(error).__name__)
+        return JSONResponse({"detail": "Ошибка сервера"}, status_code=500)
+    level = logging.WARNING if response.status_code >= 400 else logging.INFO
+    logger.log(level, "%s %s %d", method, path, response.status_code)
+    if path.startswith(("/auth/", "/chat/")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request: Request, error: RequestValidationError) -> JSONResponse:
+    messages = {
+        "username": "Логин должен содержать от 3 до 32 букв, цифр, дефисов или подчёркиваний.",
+        "password": "Введите пароль длиной от 8 до 128 символов.",
+        "message": "Введите сообщение длиной от 1 до 1000 символов.",
+        "session_id": "Некорректный номер диалога.",
+    }
+    field = error.errors()[0]["loc"][-1]
+    return JSONResponse({"detail": messages.get(field, "Проверьте данные запроса.")}, status_code=422)
+
+
+app.include_router(auth.router)
+app.include_router(chat.router)
+app.mount("/", StaticFiles(directory=ROOT / "static", html=True), name="static")
